@@ -1,0 +1,89 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Nurse {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  phone         String
+  homeAddress   String
+  homeLatitude  Float
+  homeLongitude Float
+  isFullTime    Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  schedules     Schedule[]
+  visits        Visit[]
+  points        Point[]
+
+  @@map("nurses")
+}
+
+model Visit {
+  id              String   @id @default(cuid())
+  patientName     String
+  patientAddress  String
+  patientLatitude Float
+  patientLongitude Float
+  visitDate       DateTime
+  visitTime       String
+  recommendedTime String?  // Optional recommended time from user
+  isNewAdmit      Boolean  @default(false)
+  points          Int      @default(1) // 4 for new admit, 1 for revisit
+  assignedNurseId String?
+  status          String   @default("scheduled") // scheduled, in-progress, completed, cancelled
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  assignedNurse   Nurse?   @relation(fields: [assignedNurseId], references: [id])
+  pointRecords    Point[]
+
+  @@map("visits")
+}
+
+model Schedule {
+  id           String   @id @default(cuid())
+  nurseId      String
+  date         DateTime
+  isAvailable  Boolean  @default(true)
+  startTime    String?
+  endTime      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  nurse        Nurse    @relation(fields: [nurseId], references: [id], onDelete: Cascade)
+
+  @@unique([nurseId, date])
+  @@map("schedules")
+}
+
+model Point {
+  id       String   @id @default(cuid())
+  nurseId  String
+  visitId  String
+  points   Int
+  date     DateTime
+  createdAt DateTime @default(now())
+
+  // Relations
+  nurse    Nurse    @relation(fields: [nurseId], references: [id], onDelete: Cascade)
+  visit    Visit    @relation(fields: [visitId], references: [id], onDelete: Cascade)
+
+  @@unique([nurseId, visitId])
+  @@map("points")
+}

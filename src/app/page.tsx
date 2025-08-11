@@ -1,103 +1,738 @@
-import Image from "next/image";
+'use client'
+
+import { useState, useEffect } from 'react'
+import { Calendar, Users, MapPin, Clock, Plus, Edit, Trash2, Route, UserCheck, Zap } from 'lucide-react'
+import { format, addDays, subDays } from 'date-fns'
+import { Nurse, Visit } from '@/types'
+import VisitForm from '@/components/VisitForm'
+import NurseForm from '@/components/NurseForm'
+import NurseEditForm from '@/components/NurseEditForm'
+import VisitEditForm from '@/components/VisitEditForm'
+import NurseRecommendations from '@/components/NurseRecommendations'
+import RouteOptimization from '@/components/RouteOptimization'
+import BulkAssignmentResults from '@/components/BulkAssignmentResults'
+import VisitsMap from '@/components/VisitsMap'
+import { getCurrentLasVegasDateObject, formatInLasVegasTime } from '@/lib/timezone-client'
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [currentDate, setCurrentDate] = useState(() => {
+    // Initialize with current Las Vegas date
+    return getCurrentLasVegasDateObject()
+  })
+  const [nurses, setNurses] = useState<Nurse[]>([])
+  const [visits, setVisits] = useState<Visit[]>([])
+  const [loading, setLoading] = useState(true)
+  
+  // Modal states
+  const [showVisitForm, setShowVisitForm] = useState(false)
+  const [showNurseForm, setShowNurseForm] = useState(false)
+  const [showNurseEditForm, setShowNurseEditForm] = useState(false)
+  const [showVisitEditForm, setShowVisitEditForm] = useState(false)
+  const [showRecommendations, setShowRecommendations] = useState(false)
+  const [showRouteOptimization, setShowRouteOptimization] = useState(false)
+  const [showBulkAssignmentResults, setShowBulkAssignmentResults] = useState(false)
+  
+  // Selected items for editing
+  const [selectedNurse, setSelectedNurse] = useState<Nurse | null>(null)
+  const [selectedVisit, setSelectedVisit] = useState<Visit | null>(null)
+  const [selectedVisitForRecommendations, setSelectedVisitForRecommendations] = useState<Visit | null>(null)
+  const [selectedNurseForRoute, setSelectedNurseForRoute] = useState<Nurse | null>(null)
+  const [bulkAssignmentResults, setBulkAssignmentResults] = useState<any>(null)
+  const [isBulkAssigning, setIsBulkAssigning] = useState(false)
+  const [rollbackStatus, setRollbackStatus] = useState<any>(null)
+  const [isRollbacking, setIsRollbacking] = useState(false)
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  useEffect(() => {
+    fetchData()
+    checkRollbackStatus()
+  }, [currentDate])
+
+  const fetchData = async () => {
+    try {
+      // Use timezone-aware date for API calls
+      const dateString = formatInLasVegasTime(currentDate, 'yyyy-MM-dd')
+      
+      const [nursesResponse, visitsResponse] = await Promise.all([
+        fetch('/api/nurses'),
+        fetch(`/api/visits?date=${dateString}`)
+      ])
+      
+      if (nursesResponse.ok) {
+        const nursesData = await nursesResponse.json()
+        setNurses(nursesData)
+      }
+      
+      if (visitsResponse.ok) {
+        const visitsData = await visitsResponse.json()
+        setVisits(visitsData)
+      }
+    } catch (error) {
+      console.error('Error fetching data:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleCreateVisit = async (visitData: any) => {
+    try {
+      const response = await fetch('/api/visits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(visitData),
+      })
+      
+      if (response.ok) {
+        await fetchData()
+      } else {
+        const error = await response.json()
+        alert(`Error creating visit: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error creating visit:', error)
+      alert('Error creating visit')
+    }
+  }
+
+  const handleCreateNurse = async (nurseData: any) => {
+    try {
+      const response = await fetch('/api/nurses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(nurseData),
+      })
+      
+      if (response.ok) {
+        await fetchData()
+      } else {
+        const error = await response.json()
+        alert(`Error creating nurse: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error creating nurse:', error)
+      alert('Error creating nurse')
+    }
+  }
+
+  const handleUpdateNurse = async (nurseData: any) => {
+    if (!selectedNurse) return
+    
+    try {
+      const response = await fetch(`/api/nurses/${selectedNurse.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(nurseData),
+      })
+      
+      if (response.ok) {
+        await fetchData()
+        setSelectedNurse(null)
+      } else {
+        const error = await response.json()
+        alert(`Error updating nurse: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error updating nurse:', error)
+      alert('Error updating nurse')
+    }
+  }
+
+  const handleUpdateVisit = async (visitData: any) => {
+    if (!selectedVisit) return
+    
+    try {
+      const response = await fetch(`/api/visits/${selectedVisit.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(visitData),
+      })
+      
+      if (response.ok) {
+        await fetchData()
+        setSelectedVisit(null)
+      } else {
+        const error = await response.json()
+        alert(`Error updating visit: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error updating visit:', error)
+      alert('Error updating visit')
+    }
+  }
+
+  const handleDeleteNurse = async (nurseId: string) => {
+    if (!confirm('Are you sure you want to delete this nurse?')) return
+    
+    try {
+      const response = await fetch(`/api/nurses/${nurseId}`, {
+        method: 'DELETE',
+      })
+      
+      if (response.ok) {
+        await fetchData()
+      } else {
+        const error = await response.json()
+        alert(`Error deleting nurse: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error deleting nurse:', error)
+      alert('Error deleting nurse')
+    }
+  }
+
+  const handleDeleteVisit = async (visitId: string) => {
+    if (!confirm('Are you sure you want to delete this visit?')) return
+    
+    try {
+      const response = await fetch(`/api/visits/${visitId}`, {
+        method: 'DELETE',
+      })
+      
+      if (response.ok) {
+        await fetchData()
+      } else {
+        const error = await response.json()
+        alert(`Error deleting visit: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error deleting visit:', error)
+      alert('Error deleting visit')
+    }
+  }
+
+  const handleAssignNurse = async (visitId: string, nurseId: string) => {
+    try {
+      const response = await fetch(`/api/visits/${visitId}/assign`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nurseId }),
+      })
+      
+      if (response.ok) {
+        await fetchData()
+      } else {
+        const error = await response.json()
+        alert(`Error assigning nurse: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error assigning nurse:', error)
+      alert('Error assigning nurse')
+    }
+  }
+
+  const handleBulkAssign = async () => {
+    const unassignedVisits = visits.filter(visit => !visit.assignedNurseId)
+    
+    if (unassignedVisits.length === 0) {
+      alert('No unassigned visits found for this date.')
+      return
+    }
+    
+    if (!confirm(`This will automatically assign ${unassignedVisits.length} unassigned visits to the best available nurses. Continue?`)) {
+      return
+    }
+    
+    setIsBulkAssigning(true)
+    try {
+      const response = await fetch('/api/scheduling/bulk-assign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          date: formatInLasVegasTime(currentDate, 'yyyy-MM-dd'),
+        }),
+      })
+      
+      if (response.ok) {
+        const results = await response.json()
+        console.log('Bulk assignment results:', results) // Debug log
+        
+        // Ensure all required properties exist
+        const safeResults = {
+          message: results.message || 'Bulk assignment completed',
+          assignments: results.assignments || [],
+          errors: results.errors || [],
+          totalVisits: results.totalVisits || 0,
+          assignedCount: results.assignedCount || 0,
+          errorCount: results.errorCount || 0,
+        }
+        
+        setBulkAssignmentResults(safeResults)
+        setShowBulkAssignmentResults(true)
+        await fetchData() // Refresh data to show new assignments
+      } else {
+        const error = await response.json()
+        console.error('Bulk assignment error:', error) // Debug log
+        alert(`Error performing bulk assignment: ${error.error || 'Unknown error'}`)
+      }
+    } catch (error) {
+      console.error('Error performing bulk assignment:', error)
+      alert('Error performing bulk assignment. Please check the console for details.')
+    } finally {
+      setIsBulkAssigning(false)
+    }
+  }
+
+  const handleCreateSchedules = async () => {
+    try {
+      const response = await fetch('/api/schedules/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          date: formatInLasVegasTime(currentDate, 'yyyy-MM-dd'),
+        }),
+      })
+      
+      if (response.ok) {
+        const result = await response.json()
+        alert(`Successfully created schedules for ${result.schedules.length} nurses`)
+        await fetchData() // Refresh data
+      } else {
+        const error = await response.json()
+        alert(`Error creating schedules: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error creating schedules:', error)
+      alert('Error creating schedules. Please check the console for details.')
+    }
+  }
+
+  const handleSaveRollbackState = async () => {
+    try {
+      const response = await fetch('/api/rollback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'save' }),
+      })
+      
+      if (response.ok) {
+        const result = await response.json()
+        setRollbackStatus(result)
+        alert(`Database state saved for rollback at ${new Date(result.timestamp).toLocaleString()}`)
+      } else {
+        const error = await response.json()
+        alert(`Error saving rollback state: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error saving rollback state:', error)
+      alert('Error saving rollback state. Please check the console for details.')
+    }
+  }
+
+  const handleRestoreRollbackState = async () => {
+    if (!confirm('This will restore the database to the previously saved state. All current changes will be lost. Continue?')) {
+      return
+    }
+    
+    setIsRollbacking(true)
+    try {
+      const response = await fetch('/api/rollback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'restore' }),
+      })
+      
+      if (response.ok) {
+        const result = await response.json()
+        setRollbackStatus(result)
+        alert(`Database rolled back successfully from ${new Date(result.restoredFrom).toLocaleString()}`)
+        await fetchData() // Refresh data
+      } else {
+        const error = await response.json()
+        alert(`Error restoring rollback state: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error restoring rollback state:', error)
+      alert('Error restoring rollback state. Please check the console for details.')
+    } finally {
+      setIsRollbacking(false)
+    }
+  }
+
+  const checkRollbackStatus = async () => {
+    try {
+      const response = await fetch('/api/rollback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'status' }),
+      })
+      
+      if (response.ok) {
+        const result = await response.json()
+        setRollbackStatus(result)
+      }
+    } catch (error) {
+      console.error('Error checking rollback status:', error)
+    }
+  }
+
+  const handleShowRecommendations = async (visit: Visit) => {
+    setSelectedVisitForRecommendations(visit)
+    setShowRecommendations(true)
+  }
+
+  const handleShowRouteOptimization = async (nurse: Nurse) => {
+    setSelectedNurseForRoute(nurse)
+    setShowRouteOptimization(true)
+  }
+
+  const handleEditNurse = (nurse: Nurse) => {
+    setSelectedNurse(nurse)
+    setShowNurseEditForm(true)
+  }
+
+  const handleEditVisit = (visit: Visit) => {
+    setSelectedVisit(visit)
+    setShowVisitEditForm(true)
+  }
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'scheduled': return 'bg-blue-100 text-blue-800'
+      case 'in-progress': return 'bg-yellow-100 text-yellow-800'
+      case 'completed': return 'bg-green-100 text-green-800'
+      case 'cancelled': return 'bg-red-100 text-red-800'
+      default: return 'bg-gray-100 text-gray-800'
+    }
+  }
+
+  const getPointsColor = (points: number) => {
+    return points === 4 ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </div>
+    )
+  }
+
+  const activeNurses = nurses.filter(nurse => nurse.isActive)
+  const unassignedVisits = visits.filter(visit => !visit.assignedNurseId)
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-6">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">OmniaCare Scheduler</h1>
+              <p className="text-gray-600">Home Health Care Management</p>
+            </div>
+            <div className="flex space-x-3">
+              <button
+                onClick={() => setShowNurseForm(true)}
+                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Nurse
+              </button>
+              <button
+                onClick={() => setShowVisitForm(true)}
+                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                New Visit
+              </button>
+              <button
+                onClick={handleCreateSchedules}
+                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+              >
+                <Calendar className="w-4 h-4 mr-2" />
+                Create Schedules
+              </button>
+              {unassignedVisits.length > 0 && (
+                <button
+                  onClick={handleBulkAssign}
+                  disabled={isBulkAssigning}
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Zap className="w-4 h-4 mr-2" />
+                  {isBulkAssigning ? 'Assigning...' : `Auto-Assign (${unassignedVisits.length})`}
+                </button>
+              )}
+              <button
+                onClick={handleSaveRollbackState}
+                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-yellow-600 hover:bg-yellow-700"
+              >
+                💾 Save State
+              </button>
+              <button
+                onClick={handleRestoreRollbackState}
+                disabled={!rollbackStatus?.hasRollbackState || isRollbacking}
+                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                🔄 {isRollbacking ? 'Rolling Back...' : 'Rollback'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Date Navigation */}
+      <div className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between py-4">
+            <button
+              onClick={() => setCurrentDate(subDays(currentDate, 1))}
+              className="p-2 rounded-md hover:bg-gray-100"
+            >
+              ← Previous Day
+            </button>
+            <div className="flex items-center space-x-4">
+              <Calendar className="w-5 h-5 text-gray-500" />
+              <span className="text-lg font-medium text-gray-900">
+                {formatInLasVegasTime(currentDate, 'EEEE, MMMM d, yyyy')}
+              </span>
+            </div>
+            <button
+              onClick={() => setCurrentDate(addDays(currentDate, 1))}
+              className="p-2 rounded-md hover:bg-gray-100"
+            >
+              Next Day →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Statistics */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center">
+              <Users className="w-8 h-8 text-blue-600" />
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Total Nurses</p>
+                <p className="text-2xl font-bold text-gray-900">{nurses.length}</p>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center">
+              <UserCheck className="w-8 h-8 text-green-600" />
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Active Nurses</p>
+                <p className="text-2xl font-bold text-gray-900">{activeNurses.length}</p>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center">
+              <MapPin className="w-8 h-8 text-purple-600" />
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Total Visits</p>
+                <p className="text-2xl font-bold text-gray-900">{visits.length}</p>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center">
+              <UserCheck className="w-8 h-8 text-green-600" />
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Assigned</p>
+                <p className="text-2xl font-bold text-gray-900">{visits.length - unassignedVisits.length}</p>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center">
+              <Clock className="w-8 h-8 text-orange-600" />
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Unassigned</p>
+                <p className="text-2xl font-bold text-gray-900">{unassignedVisits.length}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Visits Map */}
+        <div className="mb-8">
+          <VisitsMap visits={visits} date={formatInLasVegasTime(currentDate, 'MMM d, yyyy')} />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Nurses List */}
+          <div className="bg-white rounded-lg shadow">
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h2 className="text-lg font-medium text-gray-900">Nurses</h2>
+            </div>
+            <div className="divide-y divide-gray-200">
+              {nurses.map((nurse) => (
+                <div key={nurse.id} className="px-6 py-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-3">
+                        <h3 className="text-sm font-medium text-gray-900">{nurse.name}</h3>
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          nurse.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                        }`}>
+                          {nurse.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          nurse.isFullTime ? 'bg-blue-100 text-blue-800' : 'bg-yellow-100 text-yellow-800'
+                        }`}>
+                          {nurse.isFullTime ? 'Full Time' : 'Part Time'}
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-500">{nurse.email}</p>
+                      <p className="text-sm text-gray-500">{nurse.phone}</p>
+                      <p className="text-sm text-gray-500">{nurse.homeAddress}</p>
+                    </div>
+                    <div className="flex space-x-2">
+                      <button
+                        onClick={() => handleShowRouteOptimization(nurse)}
+                        className="p-2 text-gray-400 hover:text-blue-600 transition-colors"
+                        title="View Route"
+                      >
+                        <Route className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleEditNurse(nurse)}
+                        className="p-2 text-gray-400 hover:text-blue-600 transition-colors"
+                        title="Edit Nurse"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteNurse(nurse.id)}
+                        className="p-2 text-gray-400 hover:text-red-600 transition-colors"
+                        title="Delete Nurse"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Visits List */}
+          <div className="bg-white rounded-lg shadow">
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h2 className="text-lg font-medium text-gray-900">Visits</h2>
+            </div>
+            <div className="divide-y divide-gray-200">
+              {visits.map((visit) => (
+                <div key={visit.id} className="px-6 py-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-3">
+                        <h3 className="text-sm font-medium text-gray-900">{visit.patientName}</h3>
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(visit.status)}`}>
+                          {visit.status}
+                        </span>
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPointsColor(visit.points)}`}>
+                          {visit.points} pts
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-500">{visit.patientAddress}</p>
+                      <p className="text-sm text-gray-500">
+                        {format(new Date(visit.visitDate), 'MMM d, yyyy')} at {visit.visitTime}
+                      </p>
+                      {visit.assignedNurseId && (
+                        <p className="text-sm text-green-600">
+                          Assigned to: {nurses.find(n => n.id === visit.assignedNurseId)?.name}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex space-x-2">
+                      {!visit.assignedNurseId && (
+                        <button
+                          onClick={() => handleShowRecommendations(visit)}
+                          className="p-2 text-gray-400 hover:text-green-600 transition-colors"
+                          title="Get Recommendations"
+                        >
+                          <UserCheck className="w-4 h-4" />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => handleEditVisit(visit)}
+                        className="p-2 text-gray-400 hover:text-blue-600 transition-colors"
+                        title="Edit Visit"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteVisit(visit.id)}
+                        className="p-2 text-gray-400 hover:text-red-600 transition-colors"
+                        title="Delete Visit"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Modals */}
+      <VisitForm
+        isOpen={showVisitForm}
+        onClose={() => setShowVisitForm(false)}
+        onSubmit={handleCreateVisit}
+      />
+      
+      <NurseForm
+        isOpen={showNurseForm}
+        onClose={() => setShowNurseForm(false)}
+        onSubmit={handleCreateNurse}
+      />
+
+      <NurseEditForm
+        isOpen={showNurseEditForm}
+        onClose={() => {
+          setShowNurseEditForm(false)
+          setSelectedNurse(null)
+        }}
+        onSubmit={handleUpdateNurse}
+        nurse={selectedNurse}
+      />
+
+      <VisitEditForm
+        isOpen={showVisitEditForm}
+        onClose={() => {
+          setShowVisitEditForm(false)
+          setSelectedVisit(null)
+        }}
+        onSubmit={handleUpdateVisit}
+        visit={selectedVisit}
+      />
+
+      <NurseRecommendations
+        isOpen={showRecommendations}
+        onClose={() => {
+          setShowRecommendations(false)
+          setSelectedVisitForRecommendations(null)
+        }}
+        visit={selectedVisitForRecommendations}
+        onAssignNurse={handleAssignNurse}
+      />
+
+      <RouteOptimization
+        isOpen={showRouteOptimization}
+        onClose={() => {
+          setShowRouteOptimization(false)
+          setSelectedNurseForRoute(null)
+        }}
+        nurse={selectedNurseForRoute}
+        date={currentDate}
+      />
+
+      <BulkAssignmentResults
+        isOpen={showBulkAssignmentResults}
+        onClose={() => {
+          setShowBulkAssignmentResults(false)
+          setBulkAssignmentResults(null)
+        }}
+        results={bulkAssignmentResults}
+      />
     </div>
-  );
+  )
 }

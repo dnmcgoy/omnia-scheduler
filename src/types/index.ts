@@ -1,0 +1,91 @@
+export interface Nurse {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  homeAddress: string;
+  homeLatitude: number;
+  homeLongitude: number;
+  isFullTime: boolean;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Visit {
+  id: string;
+  patientName: string;
+  patientAddress: string;
+  patientLatitude: number;
+  patientLongitude: number;
+  visitDate: Date;
+  visitTime: string;
+  recommendedTime?: string; // Optional recommended time from user
+  isNewAdmit: boolean;
+  points: number; // 4 for new admit, 1 for revisit
+  assignedNurseId?: string | null;
+  status: 'scheduled' | 'in-progress' | 'completed' | 'cancelled';
+  notes?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Schedule {
+  id: string;
+  nurseId: string;
+  date: Date;
+  isAvailable: boolean;
+  startTime?: string;
+  endTime?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Point {
+  id: string;
+  nurseId: string;
+  visitId: string;
+  points: number;
+  date: Date;
+  createdAt: Date;
+}
+
+export interface RouteOptimization {
+  nurseId: string;
+  date: Date;
+  visits: Visit[];
+  optimizedRoute: {
+    visitId: string;
+    order: number;
+    estimatedTime: number;
+    distance: number;
+  }[];
+  totalDistance: number;
+  totalTime: number;
+  routeGeometry?: {
+    type: 'Feature';
+    geometry: {
+      type: 'LineString';
+      coordinates: [number, number][];
+    };
+    properties: {};
+  };
+}
+
+export interface NurseRecommendation {
+  nurseId: string;
+  nurse: Nurse;
+  score: number;
+  reasons: string[];
+  estimatedDistance: number;
+  currentPoints: number;
+  weeklyPoints: number;
+  dailyPoints: number;
+}
+
+export interface SchedulingConstraints {
+  maxDailyPoints: number;
+  minWeeklyPoints: number;
+  maxDailyPointsFullTime: number;
+  minWeeklyPointsFullTime: number;
+}

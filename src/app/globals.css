@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Mapbox GL CSS */
+@import 'mapbox-gl/dist/mapbox-gl.css';
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -23,4 +26,30 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Custom form input styles for better contrast */
+input, textarea, select {
+  color: rgb(17 24 39) !important; /* text-gray-900 */
+  background-color: rgb(255 255 255) !important; /* bg-white */
+}
+
+input::placeholder, textarea::placeholder {
+  color: rgb(156 163 175) !important; /* text-gray-400 */
+}
+
+input:focus, textarea:focus, select:focus {
+  color: rgb(17 24 39) !important; /* text-gray-900 */
+  background-color: rgb(255 255 255) !important; /* bg-white */
+}
+
+/* Date and time inputs */
+input[type="date"], input[type="time"] {
+  color: rgb(17 24 39) !important; /* text-gray-900 */
+  background-color: rgb(255 255 255) !important; /* bg-white */
+}
+
+input[type="date"]:focus, input[type="time"]:focus {
+  color: rgb(17 24 39) !important; /* text-gray-900 */
+  background-color: rgb(255 255 255) !important; /* bg-white */
 }
