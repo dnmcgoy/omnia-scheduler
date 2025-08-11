@@ -26,6 +26,10 @@ interface OptimizedRoute {
   }>;
   totalDistance: number;
   totalDuration: number;
+  legs?: Array<{
+    duration: number;
+    distance: number;
+  }>;
   routeGeometry?: {
     type: 'Feature';
     geometry: {
@@ -133,6 +137,7 @@ export class MapboxService {
 
       const url = `${this.baseUrl}/optimized-trips/v1/mapbox/driving/${coordinates}?access_token=${MAPBOX_ACCESS_TOKEN}&source=first&destination=last&roundtrip=true`
 
+      console.log('Number of coordinates in URL:', coordinates.split(';').length)
       console.log('Mapbox optimization URL:', url)
 
       const response = await fetch(url)
@@ -153,17 +158,29 @@ export class MapboxService {
         }
 
         // Map the optimized order back to our visits
-        // Skip the first waypoint (start location) and last waypoint (end location)
-        const visitWaypoints = waypoints.slice(1, -1)
+        // The waypoints array includes start and end, so we need to filter out the start location
+        // but keep all visit waypoints (the end waypoint is the same as start for roundtrip)
+        const visitWaypoints = waypoints.filter((waypoint: any, index: number) => {
+          // Skip the first waypoint (start location) but include all others
+          return index > 0
+        })
+        
+        console.log('Visit waypoints count:', visitWaypoints.length)
+        console.log('Original visits count:', visits.length)
         
         const optimizedVisits = visitWaypoints.map((waypoint: any, index: number) => {
-          const visitIndex = waypoint.waypoint_index - 1 // Subtract 1 because first waypoint is start location
-          const visit = visits[visitIndex]
+          // Find the visit by matching coordinates instead of relying on waypoint_index
+          const visit = visits.find(v => 
+            Math.abs(v.coordinates[0] - waypoint.location[0]) < 0.01 && 
+            Math.abs(v.coordinates[1] - waypoint.location[1]) < 0.01
+          )
           
           if (!visit) {
-            console.warn(`Visit not found for waypoint index ${waypoint.waypoint_index}`)
+            console.warn(`Visit not found for waypoint at location [${waypoint.location[0]}, ${waypoint.location[1]}]`)
             return null
           }
+          
+          console.log(`Mapped waypoint ${index + 1} to visit: ${visit.id}`)
           
           return {
             id: visit.id,
@@ -173,6 +190,8 @@ export class MapboxService {
             distance: waypoint.distance || 0
           }
         }).filter(Boolean) // Remove null entries
+        
+        console.log('Final optimized visits count:', optimizedVisits.length)
 
         console.log('Trip object:', JSON.stringify(trip, null, 2))
         
@@ -226,10 +245,17 @@ export class MapboxService {
           }
         }
         
+        // If we have fewer optimized visits than original visits, fall back to simple algorithm
+        if (optimizedVisits.length < visits.length) {
+          console.warn(`Mapbox optimization returned ${optimizedVisits.length} visits but expected ${visits.length}. Falling back to simple algorithm.`)
+          return null
+        }
+        
         return {
           visits: optimizedVisits,
           totalDistance: trip.distance,
           totalDuration: trip.duration,
+          legs: trip.legs,
           routeGeometry
         }
       }

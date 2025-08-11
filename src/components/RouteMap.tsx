@@ -158,19 +158,37 @@ export default function RouteMap({ routeData, nurseHomeLocation, nurseName }: Ro
       {
         type: 'home',
         coordinates: [nurseHomeLocation.lng, nurseHomeLocation.lat],
-        title: `${nurseName}'s Home`,
+        title: `${nurseName}'s SN Home Location`,
         color: '#10b981' // Green
       },
       ...routeData.optimizedRoute.map((routeItem, index) => {
+        // Handle home start/end entries
+        if (routeItem.visitId === 'home-start' || routeItem.visitId === 'home-end') {
+          return {
+            type: 'home',
+            coordinates: routeItem.coordinates || [nurseHomeLocation.lng, nurseHomeLocation.lat],
+            title: routeItem.location || `${nurseName}'s Home`,
+            subtitle: routeItem.visitId === 'home-start' ? 'Start of day' : 'End of day',
+            color: '#10b981' // Green
+          }
+        }
+        
+        // Handle regular visits
         const visit = routeData.visits.find(v => v.id === routeItem.visitId)
+        if (!visit) {
+          console.warn(`Visit not found for route item: ${routeItem.visitId}`)
+          return null
+        }
+        
         return {
           type: 'visit',
-          coordinates: [visit!.patientLongitude, visit!.patientLatitude],
-          title: `#${routeItem.order}: ${visit!.patientName}`,
-          subtitle: `${visit!.visitTime} • ${visit!.points} pts`,
+          visitId: routeItem.visitId, // Add visitId for order calculation
+          coordinates: routeItem.coordinates || [visit.patientLongitude, visit.patientLatitude],
+          title: `#${routeItem.order}: ${visit.patientName}`,
+          subtitle: `${visit.visitTime} • ${visit.points} pts • ${routeItem.estimatedTime}min drive`,
           color: '#3b82f6' // Blue
         }
-      })
+      }).filter(Boolean) // Remove null entries
     ]
 
     // Add markers
@@ -193,7 +211,11 @@ export default function RouteMap({ routeData, nurseHomeLocation, nurseName }: Ro
         el.style.color = 'white'
         el.style.fontSize = '12px'
         el.style.fontWeight = 'bold'
-        el.textContent = (index).toString()
+        // Calculate visit order (start from 1 for first visit, excluding home entries)
+        const visitOrder = routeData.optimizedRoute
+          .filter(item => item.visitId !== 'home-start' && item.visitId !== 'home-end')
+          .findIndex(item => item.visitId === marker.visitId) + 1
+        el.textContent = visitOrder.toString()
       }
 
       const mapboxMarker = new mapboxgl.Marker(el)

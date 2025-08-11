@@ -17,7 +17,7 @@ export default function VisitForm({ isOpen, onClose, onSubmit }: VisitFormProps)
     patientAddress: '',
     visitDate: '',
     recommendedTime: '',
-    isNewAdmit: false,
+    visitType: 'revisit' as 'new-admit' | 'revisit' | 'roc' | 'recert',
     notes: '',
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -69,7 +69,7 @@ export default function VisitForm({ isOpen, onClose, onSubmit }: VisitFormProps)
         patientAddress: '',
         visitDate: '',
         recommendedTime: '',
-        isNewAdmit: false,
+        visitType: 'revisit',
         notes: '',
       })
       setErrors({})
@@ -174,24 +174,25 @@ export default function VisitForm({ isOpen, onClose, onSubmit }: VisitFormProps)
               </p>
             </div>
 
-            {/* New Admit Checkbox */}
-            <div className="flex items-center">
-              <input
-                type="checkbox"
-                checked={formData.isNewAdmit}
-                onChange={(e) => handleInputChange('isNewAdmit', e.target.checked)}
-                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-              />
-              <label className="ml-2 block text-sm text-gray-900">
-                New Admit (4 points)
+            {/* Visit Type Selection */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Visit Type
               </label>
-            </div>
-
-            {!formData.isNewAdmit && (
-              <p className="text-sm text-gray-600 bg-blue-50 p-2 rounded">
-                Revisit visits are worth 1 point
+              <select
+                value={formData.visitType}
+                onChange={(e) => handleInputChange('visitType', e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
+              >
+                <option value="revisit">Revisit (1 point)</option>
+                <option value="new-admit">New Admit (4 points)</option>
+                <option value="roc">Resumption of Care - ROC (4 points)</option>
+                <option value="recert">Recertification (3 points)</option>
+              </select>
+              <p className="text-sm text-gray-600 mt-1">
+                Select the type of visit to determine point value
               </p>
-            )}
+            </div>
 
             {/* Notes */}
             <div>

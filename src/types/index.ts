@@ -21,8 +21,9 @@ export interface Visit {
   visitDate: Date;
   visitTime: string;
   recommendedTime?: string; // Optional recommended time from user
+  visitType: 'new-admit' | 'revisit' | 'roc' | 'recert';
   isNewAdmit: boolean;
-  points: number; // 4 for new admit, 1 for revisit
+  points: number; // 4 for new admit, 1 for revisit, 4 for ROC, 3 for recert
   assignedNurseId?: string | null;
   status: 'scheduled' | 'in-progress' | 'completed' | 'cancelled';
   notes?: string | null;
@@ -59,6 +60,8 @@ export interface RouteOptimization {
     order: number;
     estimatedTime: number;
     distance: number;
+    location?: string;
+    coordinates?: [number, number];
   }[];
   totalDistance: number;
   totalTime: number;

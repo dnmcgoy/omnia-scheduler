@@ -40,8 +40,9 @@ model Visit {
   visitDate       DateTime
   visitTime       String
   recommendedTime String?  // Optional recommended time from user
+  visitType       String   @default("revisit") // new-admit, revisit, roc, recert
   isNewAdmit      Boolean  @default(false)
-  points          Int      @default(1) // 4 for new admit, 1 for revisit
+  points          Int      @default(1) // 4 for new admit, 1 for revisit, 4 for ROC, 3 for recert
   assignedNurseId String?
   status          String   @default("scheduled") // scheduled, in-progress, completed, cancelled
   notes           String?

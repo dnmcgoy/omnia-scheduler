@@ -75,16 +75,51 @@ export async function POST(request: NextRequest) {
       console.log('Mapbox optimization result:', optimizedRoute ? 'success' : 'failed')
       if (optimizedRoute) {
         console.log('Route geometry available:', !!optimizedRoute.routeGeometry)
+        // Get the actual visits that were optimized
+        const optimizedVisitIds = optimizedRoute.visits.map(v => v.id)
+        const optimizedVisits = visits.filter(v => optimizedVisitIds.includes(v.id))
+        
+        // Create complete route including nurse's home as first and last stop
+        const completeRoute = [
+          // First stop: Nurse's home
+          {
+            visitId: 'home-start',
+            order: 1,
+            estimatedTime: 0,
+            distance: 0,
+            location: 'SN Home Location',
+            coordinates: [nurse.homeLongitude, nurse.homeLatitude] as [number, number]
+          },
+          // Visit stops
+          ...optimizedRoute.visits.map((visit, index) => {
+            const visitData = optimizedVisits.find(v => v.id === visit.id)
+            // Get the leg information for this visit (legs array has one entry per segment)
+            const leg = optimizedRoute.legs?.[index] || { duration: 0, distance: 0 }
+            return {
+              visitId: visit.id,
+              order: visit.order + 1, // +1 because home is first
+              estimatedTime: Math.round(leg.duration / 60), // Convert to minutes
+              distance: Math.round(leg.distance / 1609.34), // Convert meters to miles
+              location: visitData?.patientAddress || 'Unknown',
+              coordinates: visit.coordinates
+            }
+          }),
+          // Last stop: Nurse's home (return) - get the actual distance/time from the last leg
+          {
+            visitId: 'home-end',
+            order: optimizedRoute.visits.length + 2,
+            estimatedTime: optimizedRoute.legs ? Math.round(optimizedRoute.legs[optimizedRoute.legs.length - 1].duration / 60) : 0,
+            distance: optimizedRoute.legs ? Math.round(optimizedRoute.legs[optimizedRoute.legs.length - 1].distance / 1609.34) : 0,
+            location: 'SN Home Location (Return)',
+            coordinates: [nurse.homeLongitude, nurse.homeLatitude] as [number, number]
+          }
+        ]
+        
         const result: RouteOptimization = {
           nurseId,
           date,
-          visits: visits as Visit[],
-          optimizedRoute: optimizedRoute.visits.map(visit => ({
-            visitId: visit.id,
-            order: visit.order,
-            estimatedTime: Math.round(visit.estimatedTime / 60), // Convert to minutes
-            distance: Math.round(visit.distance / 1609.34), // Convert meters to miles
-          })),
+          visits: optimizedVisits as Visit[],
+          optimizedRoute: completeRoute,
           totalDistance: Math.round(optimizedRoute.totalDistance / 1609.34), // Convert to miles
           totalTime: Math.round(optimizedRoute.totalDuration / 60), // Convert to minutes
           routeGeometry: optimizedRoute.routeGeometry
@@ -112,11 +147,54 @@ export async function POST(request: NextRequest) {
     const totalDistance = optimizedRoute.reduce((sum, route) => sum + route.distance, 0)
     const totalTime = optimizedRoute.reduce((sum, route) => sum + route.estimatedTime, 0)
     
+    // Get the visits that were actually optimized
+    const optimizedVisitIds = optimizedRoute.map(r => r.visitId)
+    const optimizedVisits = visits.filter(v => optimizedVisitIds.includes(v.id))
+    
+    // Create complete route including nurse's home as first and last stop
+    const completeRoute = [
+      // First stop: Nurse's home
+      {
+        visitId: 'home-start',
+        order: 1,
+        estimatedTime: 0,
+        distance: 0,
+        location: 'SN Home Location',
+        coordinates: [nurse.homeLongitude, nurse.homeLatitude] as [number, number]
+      },
+      // Visit stops
+      ...optimizedRoute.map(route => {
+        const visitData = optimizedVisits.find(v => v.id === route.visitId)
+        return {
+          visitId: route.visitId,
+          order: route.order + 1, // +1 because home is first
+          estimatedTime: route.estimatedTime,
+          distance: route.distance,
+          location: visitData?.patientAddress || 'Unknown',
+          coordinates: [visitData?.patientLongitude || 0, visitData?.patientLatitude || 0] as [number, number]
+        }
+      }),
+      // Last stop: Nurse's home (return) - calculate distance from last visit to home
+      {
+        visitId: 'home-end',
+        order: optimizedRoute.length + 2,
+        estimatedTime: 0, // Simple algorithm doesn't provide time estimates
+        distance: Math.round(calculateDistance(
+          optimizedVisits[optimizedVisits.length - 1]?.patientLatitude || 0,
+          optimizedVisits[optimizedVisits.length - 1]?.patientLongitude || 0,
+          nurse.homeLatitude,
+          nurse.homeLongitude
+        ) / 1609.34), // Convert to miles
+        location: 'SN Home Location (Return)',
+        coordinates: [nurse.homeLongitude, nurse.homeLatitude] as [number, number]
+      }
+    ]
+    
     const result: RouteOptimization = {
       nurseId,
       date,
-      visits: visits as Visit[],
-      optimizedRoute,
+      visits: optimizedVisits as Visit[],
+      optimizedRoute: completeRoute,
       totalDistance,
       totalTime,
     }

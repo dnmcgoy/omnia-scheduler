@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Calendar, Users, MapPin, Clock, Plus, Edit, Trash2, Route, UserCheck, Zap } from 'lucide-react'
+import { Calendar, Users, MapPin, Clock, Plus, Edit, Trash2, Route, UserCheck, Zap, Star } from 'lucide-react'
 import { format, addDays, subDays } from 'date-fns'
 import { Nurse, Visit } from '@/types'
 import VisitForm from '@/components/VisitForm'
@@ -12,6 +12,7 @@ import NurseRecommendations from '@/components/NurseRecommendations'
 import RouteOptimization from '@/components/RouteOptimization'
 import BulkAssignmentResults from '@/components/BulkAssignmentResults'
 import VisitsMap from '@/components/VisitsMap'
+import NurseRouteToggles from '@/components/NurseRouteToggles'
 import { getCurrentLasVegasDateObject, formatInLasVegasTime } from '@/lib/timezone-client'
 
 export default function Home() {
@@ -41,6 +42,7 @@ export default function Home() {
   const [isBulkAssigning, setIsBulkAssigning] = useState(false)
   const [rollbackStatus, setRollbackStatus] = useState<any>(null)
   const [isRollbacking, setIsRollbacking] = useState(false)
+  const [nurseRoutes, setNurseRoutes] = useState<Record<string, any>>({})
 
   useEffect(() => {
     fetchData()
@@ -384,6 +386,21 @@ export default function Home() {
     setShowVisitEditForm(true)
   }
 
+  const handleRouteToggle = (nurseId: string, routeData: any) => {
+    if (routeData) {
+      setNurseRoutes(prev => ({
+        ...prev,
+        [nurseId]: routeData
+      }))
+    } else {
+      setNurseRoutes(prev => {
+        const newRoutes = { ...prev }
+        delete newRoutes[nurseId]
+        return newRoutes
+      })
+    }
+  }
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'scheduled': return 'bg-blue-100 text-blue-800'
@@ -500,7 +517,7 @@ export default function Home() {
 
       {/* Statistics */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-6 mb-8">
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center">
               <Users className="w-8 h-8 text-blue-600" />
@@ -546,11 +563,33 @@ export default function Home() {
               </div>
             </div>
           </div>
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center">
+              <Star className="w-8 h-8 text-yellow-600" />
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Total Points</p>
+                <p className="text-2xl font-bold text-gray-900">{(visits.reduce((total, visit) => total + visit.points, 0) / 2).toFixed(1)}</p>
+              </div>
+            </div>
+          </div>
         </div>
+
+        {/* Nurse Route Toggles */}
+        <NurseRouteToggles 
+          nurses={nurses}
+          visits={visits}
+          date={formatInLasVegasTime(currentDate, 'MMM d, yyyy')}
+          onRouteToggle={handleRouteToggle}
+        />
 
         {/* Visits Map */}
         <div className="mb-8">
-          <VisitsMap visits={visits} date={formatInLasVegasTime(currentDate, 'MMM d, yyyy')} />
+          <VisitsMap 
+            visits={visits} 
+            nurses={nurses}
+            date={formatInLasVegasTime(currentDate, 'MMM d, yyyy')} 
+            nurseRoutes={nurseRoutes}
+          />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -580,6 +619,9 @@ export default function Home() {
                       <p className="text-sm text-gray-500">{nurse.email}</p>
                       <p className="text-sm text-gray-500">{nurse.phone}</p>
                       <p className="text-sm text-gray-500">{nurse.homeAddress}</p>
+                      <p className="text-sm text-gray-500">
+                        {(visits.filter(v => v.assignedNurseId === nurse.id).reduce((total, visit) => total + visit.points, 0) / 2).toFixed(1)} points today
+                      </p>
                     </div>
                     <div className="flex space-x-2">
                       <button
@@ -626,7 +668,7 @@ export default function Home() {
                           {visit.status}
                         </span>
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPointsColor(visit.points)}`}>
-                          {visit.points} pts
+                          {(visit.points / 2).toFixed(1)} pts
                         </span>
                       </div>
                       <p className="text-sm text-gray-500">{visit.patientAddress}</p>
@@ -638,6 +680,9 @@ export default function Home() {
                           Assigned to: {nurses.find(n => n.id === visit.assignedNurseId)?.name}
                         </p>
                       )}
+                      <p className="text-sm text-gray-500">
+                        {(visit.points / 2).toFixed(1)} points
+                      </p>
                     </div>
                     <div className="flex space-x-2">
                       {!visit.assignedNurseId && (

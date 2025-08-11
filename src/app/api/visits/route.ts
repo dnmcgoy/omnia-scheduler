@@ -11,8 +11,7 @@ const visitSchema = z.object({
   visitDate: z.string().transform((str) => new Date(str)),
   visitTime: z.string().min(1, 'Visit time is required'),
   recommendedTime: z.string().optional(),
-  isNewAdmit: z.boolean(),
-  points: z.number().min(1),
+  visitType: z.enum(['new-admit', 'revisit', 'roc', 'recert']),
   notes: z.string().optional(),
 })
 
@@ -77,6 +76,18 @@ export async function POST(request: NextRequest) {
       validatedData.visitDate.toISOString().split('T')[0]
     )
     
+    // Calculate points based on visit type
+    const pointsMap = {
+      'new-admit': 4,
+      'revisit': 1,
+      'roc': 4,
+      'recert': 3,
+    }
+    const points = pointsMap[validatedData.visitType]
+    
+    // Set isNewAdmit based on visit type for backward compatibility
+    const isNewAdmit = validatedData.visitType === 'new-admit'
+    
     const visit = await prisma.visit.create({
       data: {
         patientName: validatedData.patientName,
@@ -86,8 +97,9 @@ export async function POST(request: NextRequest) {
         visitDate: utcVisitDate, // Store in UTC
         visitTime: actualVisitTime,
         recommendedTime: validatedData.recommendedTime,
-        isNewAdmit: validatedData.isNewAdmit,
-        points: validatedData.points,
+        visitType: validatedData.visitType,
+        isNewAdmit: isNewAdmit,
+        points: points,
         notes: validatedData.notes,
       },
       include: {
