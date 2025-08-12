@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Calendar, Users, MapPin, Clock, Plus, Edit, Trash2, Route, UserCheck, Zap, Star } from 'lucide-react'
+import { Calendar, Users, MapPin, Clock, Plus, Edit, Trash2, Route, UserCheck, Zap, Star, Moon, Sun } from 'lucide-react'
 import { format, addDays, subDays } from 'date-fns'
 import { Nurse, Visit } from '@/types'
 import VisitForm from '@/components/VisitForm'
@@ -23,6 +23,7 @@ export default function Home() {
   const [nurses, setNurses] = useState<Nurse[]>([])
   const [visits, setVisits] = useState<Visit[]>([])
   const [loading, setLoading] = useState(true)
+  const [darkMode, setDarkMode] = useState(false)
   
   // Modal states
   const [showVisitForm, setShowVisitForm] = useState(false)
@@ -48,6 +49,16 @@ export default function Home() {
     fetchData()
     checkRollbackStatus()
   }, [currentDate])
+
+  // Simple dark mode toggle
+  const toggleDarkMode = () => {
+    setDarkMode(!darkMode)
+    if (darkMode) {
+      document.documentElement.classList.remove('dark')
+    } else {
+      document.documentElement.classList.add('dark')
+    }
+  }
 
   const fetchData = async () => {
     try {
@@ -430,16 +441,23 @@ export default function Home() {
   const unassignedVisits = visits.filter(visit => !visit.assignedNurseId)
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <div className="bg-white shadow-sm border-b">
+      <div className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">OmniaCare Scheduler</h1>
-              <p className="text-gray-600">Home Health Care Management</p>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">OmniaCare Scheduler</h1>
+              <p className="text-gray-600 dark:text-gray-300">Home Health Care Management</p>
             </div>
             <div className="flex space-x-3">
+              <button
+                onClick={toggleDarkMode}
+                className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+              >
+                {darkMode ? <Sun className="w-4 h-4 mr-2" /> : <Moon className="w-4 h-4 mr-2" />}
+                {darkMode ? 'Light' : 'Dark'}
+              </button>
               <button
                 onClick={() => setShowNurseForm(true)}
                 className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
@@ -490,7 +508,7 @@ export default function Home() {
       </div>
 
       {/* Date Navigation */}
-      <div className="bg-white shadow-sm border-b">
+      <div className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between py-4">
             <button
@@ -500,8 +518,8 @@ export default function Home() {
               ← Previous Day
             </button>
             <div className="flex items-center space-x-4">
-              <Calendar className="w-5 h-5 text-gray-500" />
-              <span className="text-lg font-medium text-gray-900">
+              <Calendar className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+              <span className="text-lg font-medium text-gray-900 dark:text-white">
                 {formatInLasVegasTime(currentDate, 'EEEE, MMMM d, yyyy')}
               </span>
             </div>
@@ -518,12 +536,12 @@ export default function Home() {
       {/* Statistics */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 md:grid-cols-6 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <div className="flex items-center">
-              <Users className="w-8 h-8 text-blue-600" />
+              <Users className="w-8 h-8 text-blue-600 dark:text-blue-400" />
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Nurses</p>
-                <p className="text-2xl font-bold text-gray-900">{nurses.length}</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Nurses</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{nurses.length}</p>
               </div>
             </div>
           </div>
