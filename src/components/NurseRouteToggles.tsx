@@ -103,13 +103,13 @@ export default function NurseRouteToggles({ nurses, visits, date, onRouteToggle 
   }
 
   return (
-    <div className="bg-white rounded-lg shadow mb-6">
-      <div className="px-6 py-4 border-b border-gray-200">
-        <h3 className="text-lg font-medium text-gray-900 flex items-center">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow mb-6">
+      <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+        <h3 className="text-lg font-medium text-gray-900 dark:text-white flex items-center">
           <Route className="w-5 h-5 mr-2" />
           Nurse Routes
         </h3>
-        <p className="text-sm text-gray-600 mt-1">
+        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
           Toggle individual nurse routes to see their optimized paths for {date}
         </p>
       </div>

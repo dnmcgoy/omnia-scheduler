@@ -414,24 +414,24 @@ export default function Home() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'scheduled': return 'bg-blue-100 text-blue-800'
-      case 'in-progress': return 'bg-yellow-100 text-yellow-800'
-      case 'completed': return 'bg-green-100 text-green-800'
-      case 'cancelled': return 'bg-red-100 text-red-800'
-      default: return 'bg-gray-100 text-gray-800'
+      case 'scheduled': return 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200'
+      case 'in-progress': return 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200'
+      case 'completed': return 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200'
+      case 'cancelled': return 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'
+      default: return 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
     }
   }
 
   const getPointsColor = (points: number) => {
-    return points === 4 ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'
+    return points === 4 ? 'bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200' : 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200'
   }
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+          <p className="mt-4 text-gray-600 dark:text-gray-300">Loading...</p>
         </div>
       </div>
     )
@@ -545,51 +545,52 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <div className="flex items-center">
-              <UserCheck className="w-8 h-8 text-green-600" />
+              <UserCheck className="w-8 h-8 text-green-600 dark:text-green-400" />
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Active Nurses</p>
-                <p className="text-2xl font-bold text-gray-900">{activeNurses.length}</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Active Nurses</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{activeNurses.length}</p>
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <div className="flex items-center">
-              <MapPin className="w-8 h-8 text-purple-600" />
+              <MapPin className="w-8 h-8 text-purple-600 dark:text-purple-400" />
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Visits</p>
-                <p className="text-2xl font-bold text-gray-900">{visits.length}</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Visits</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{visits.length}</p>
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <div className="flex items-center">
-              <UserCheck className="w-8 h-8 text-green-600" />
+              <UserCheck className="w-8 h-8 text-green-600 dark:text-green-400" />
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Assigned</p>
-                <p className="text-2xl font-bold text-gray-900">{visits.length - unassignedVisits.length}</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Assigned</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{visits.length - unassignedVisits.length}</p>
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <div className="flex items-center">
-              <Clock className="w-8 h-8 text-orange-600" />
+              <Clock className="w-8 h-8 text-orange-600 dark:text-orange-400" />
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Unassigned</p>
-                <p className="text-2xl font-bold text-gray-900">{unassignedVisits.length}</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Unassigned</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{unassignedVisits.length}</p>
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <div className="flex items-center">
-              <Star className="w-8 h-8 text-yellow-600" />
+              <Star className="w-8 h-8 text-yellow-600 dark:text-yellow-400" />
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Points</p>
-                <p className="text-2xl font-bold text-gray-900">{(visits.reduce((total, visit) => total + visit.points, 0) / 2).toFixed(1)}</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Points</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{(visits.reduce((total, visit) => total + visit.points, 0) / 2).toFixed(1)}</p>
               </div>
             </div>
           </div>
+
         </div>
 
         {/* Nurse Route Toggles */}
@@ -612,32 +613,32 @@ export default function Home() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Nurses List */}
-          <div className="bg-white rounded-lg shadow">
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-medium text-gray-900">Nurses</h2>
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
+            <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+              <h2 className="text-lg font-medium text-gray-900 dark:text-white">Nurses</h2>
             </div>
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-gray-200 dark:divide-gray-700">
               {nurses.map((nurse) => (
                 <div key={nurse.id} className="px-6 py-4">
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
                       <div className="flex items-center space-x-3">
-                        <h3 className="text-sm font-medium text-gray-900">{nurse.name}</h3>
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-white">{nurse.name}</h3>
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          nurse.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                          nurse.isActive ? 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200' : 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'
                         }`}>
                           {nurse.isActive ? 'Active' : 'Inactive'}
                         </span>
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          nurse.isFullTime ? 'bg-blue-100 text-blue-800' : 'bg-yellow-100 text-yellow-800'
+                          nurse.isFullTime ? 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200' : 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200'
                         }`}>
                           {nurse.isFullTime ? 'Full Time' : 'Part Time'}
                         </span>
                       </div>
-                      <p className="text-sm text-gray-500">{nurse.email}</p>
-                      <p className="text-sm text-gray-500">{nurse.phone}</p>
-                      <p className="text-sm text-gray-500">{nurse.homeAddress}</p>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{nurse.email}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{nurse.phone}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{nurse.homeAddress}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">
                         {(visits.filter(v => v.assignedNurseId === nurse.id).reduce((total, visit) => total + visit.points, 0) / 2).toFixed(1)} points today
                       </p>
                     </div>
@@ -671,17 +672,17 @@ export default function Home() {
           </div>
 
           {/* Visits List */}
-          <div className="bg-white rounded-lg shadow">
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-medium text-gray-900">Visits</h2>
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
+            <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+              <h2 className="text-lg font-medium text-gray-900 dark:text-white">Visits</h2>
             </div>
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-gray-200 dark:divide-gray-700">
               {visits.map((visit) => (
                 <div key={visit.id} className="px-6 py-4">
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
                       <div className="flex items-center space-x-3">
-                        <h3 className="text-sm font-medium text-gray-900">{visit.patientName}</h3>
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-white">{visit.patientName}</h3>
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(visit.status)}`}>
                           {visit.status}
                         </span>
@@ -689,16 +690,16 @@ export default function Home() {
                           {(visit.points / 2).toFixed(1)} pts
                         </span>
                       </div>
-                      <p className="text-sm text-gray-500">{visit.patientAddress}</p>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{visit.patientAddress}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">
                         {format(new Date(visit.visitDate), 'MMM d, yyyy')} at {visit.visitTime}
                       </p>
                       {visit.assignedNurseId && (
-                        <p className="text-sm text-green-600">
+                        <p className="text-sm text-green-600 dark:text-green-400">
                           Assigned to: {nurses.find(n => n.id === visit.assignedNurseId)?.name}
                         </p>
                       )}
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-gray-500 dark:text-gray-400">
                         {(visit.points / 2).toFixed(1)} points
                       </p>
                     </div>

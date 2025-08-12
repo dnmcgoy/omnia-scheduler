@@ -254,9 +254,9 @@ export default function VisitsMap({ visits, nurses, date, nurseRoutes = {} }: Vi
 
   if (visits.length === 0 && nurses.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow p-6">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Visits Map</h3>
-        <div className="text-center text-gray-500 py-8">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Visits Map</h3>
+        <div className="text-center text-gray-500 dark:text-gray-400 py-8">
           No visits scheduled for {date}
         </div>
       </div>
@@ -264,10 +264,10 @@ export default function VisitsMap({ visits, nurses, date, nurseRoutes = {} }: Vi
   }
 
   return (
-    <div className="bg-white rounded-lg shadow">
-      <div className="px-6 py-4 border-b border-gray-200">
-        <h3 className="text-lg font-medium text-gray-900">Visits Map</h3>
-        <p className="text-sm text-gray-600 mt-1">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
+      <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+        <h3 className="text-lg font-medium text-gray-900 dark:text-white">Visits Map</h3>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
           {visits.length} visits for {date} • 
           <span className="inline-flex items-center ml-2">
             <span className="w-3 h-3 rounded-full bg-red-500 mr-1"></span>
