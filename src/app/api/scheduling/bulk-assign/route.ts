@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
       unassignedVisitsCount: unassignedVisits.length,
       unassignedVisits: unassignedVisits.map(v => ({
         id: v.id,
-        patientName: v.patientName,
+        patientId: v.patientId,
         visitDate: v.visitDate,
         assignedNurseId: v.assignedNurseId,
         status: v.status
@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
         const recommendations = await getNurseRecommendations(visit, activeNurses, date)
         
         if (recommendations.length === 0) {
-          assignmentErrors.push(`No suitable nurse found for visit: ${visit.patientName}`)
+          assignmentErrors.push(`No suitable nurse found for visit: ${visit.patientId}`)
           continue
         }
         

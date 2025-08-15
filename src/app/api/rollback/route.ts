@@ -3,9 +3,9 @@ import { prisma } from '@/lib/db'
 
 // In-memory storage for the rollback state (in production, you'd want to use a proper database)
 let rollbackState: {
-  nurses: any[]
-  visits: any[]
-  schedules: any[]
+  nurses: Array<{ visits: unknown[]; schedules: unknown[]; [key: string]: unknown }>
+  visits: unknown[]
+  schedules: unknown[]
   timestamp: Date
 } | null = null
 
@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     let body
     try {
       body = await request.json()
-    } catch (e) {
+    } catch {
       // If no body is provided, default to status check
       body = { action: 'status' }
     }
@@ -66,23 +66,23 @@ export async function POST(request: NextRequest) {
 
       // Restore nurses first (they have foreign key relationships)
       for (const nurse of rollbackState.nurses) {
-        const { visits, schedules, ...nurseData } = nurse
+        const { visits: _visits, schedules: _schedules, ...nurseData } = nurse as any
         await prisma.nurse.create({
-          data: nurseData,
+          data: nurseData as any,
         })
       }
 
       // Restore schedules
       for (const schedule of rollbackState.schedules) {
         await prisma.schedule.create({
-          data: schedule,
+          data: schedule as any,
         })
       }
 
       // Restore visits
       for (const visit of rollbackState.visits) {
         await prisma.visit.create({
-          data: visit,
+          data: visit as any,
         })
       }
 

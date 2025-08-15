@@ -17,15 +17,16 @@ const updateVisitSchema = z.object({
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const body = await request.json()
     const validatedData = updateVisitSchema.parse(body)
     
     // Check if visit exists
     const existingVisit = await prisma.visit.findUnique({
-      where: { id: params.id },
+      where: { id },
     })
     
     if (!existingVisit) {
@@ -47,7 +48,7 @@ export async function PUT(
     
     // Update the visit
     const updatedVisit = await prisma.visit.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         patientId: validatedData.patientId,
         patientAddress: validatedData.patientAddress,
@@ -87,12 +88,13 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     // Check if visit exists
     const existingVisit = await prisma.visit.findUnique({
-      where: { id: params.id },
+      where: { id },
     })
     
     if (!existingVisit) {
@@ -112,7 +114,7 @@ export async function DELETE(
     
     // Delete the visit
     await prisma.visit.delete({
-      where: { id: params.id },
+      where: { id },
     })
     
     return NextResponse.json({ message: 'Visit deleted successfully' })

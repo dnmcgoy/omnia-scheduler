@@ -78,14 +78,14 @@ export async function GET(request: NextRequest) {
         })),
         visits: n.visits.map(v => ({
           id: v.id,
-          patientName: v.patientName,
+          patientId: v.patientId,
           visitTime: v.visitTime,
           points: v.points,
         })),
       })),
       visits: visits.map(v => ({
         id: v.id,
-        patientName: v.patientName,
+        patientId: v.patientId,
         visitDate: v.visitDate.toISOString(),
         visitTime: v.visitTime,
         assignedNurseId: v.assignedNurseId,
@@ -95,7 +95,7 @@ export async function GET(request: NextRequest) {
       })),
       allVisits: allVisits.map(v => ({
         id: v.id,
-        patientName: v.patientName,
+        patientId: v.patientId,
         visitDate: v.visitDate.toISOString(),
         visitTime: v.visitTime,
         assignedNurseId: v.assignedNurseId,

@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const date = searchParams.get('date')
     
-    let whereClause: any = {}
+    const whereClause: Record<string, unknown> = {}
     
     if (date) {
       // Use timezone-aware date filtering

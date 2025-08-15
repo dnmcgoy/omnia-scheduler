@@ -15,15 +15,16 @@ const updateNurseSchema = z.object({
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   try {
     const body = await request.json()
     const validatedData = updateNurseSchema.parse(body)
     
     // Check if nurse exists
     const existingNurse = await prisma.nurse.findUnique({
-      where: { id: params.id },
+      where: { id },
     })
     
     if (!existingNurse) {
@@ -37,7 +38,7 @@ export async function PUT(
     const emailConflict = await prisma.nurse.findFirst({
       where: {
         email: validatedData.email,
-        id: { not: params.id },
+        id: { not: id },
       },
     })
     
@@ -50,7 +51,7 @@ export async function PUT(
     
     // Update the nurse
     const updatedNurse = await prisma.nurse.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         name: validatedData.name,
         email: validatedData.email,
@@ -83,12 +84,13 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   try {
     // Check if nurse exists
     const existingNurse = await prisma.nurse.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: {
         visits: true,
       },
@@ -111,7 +113,7 @@ export async function DELETE(
     
     // Delete the nurse
     await prisma.nurse.delete({
-      where: { id: params.id },
+      where: { id },
     })
     
     return NextResponse.json({ message: 'Nurse deleted successfully' })

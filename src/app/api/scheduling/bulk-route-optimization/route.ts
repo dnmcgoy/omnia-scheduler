@@ -323,20 +323,21 @@ export async function POST(request: NextRequest) {
       totalDistance,
       totalTime,
       autoAssignedVisits: autoAssignedVisits.length,
-    })
+    });
+  }
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: 'Validation error', details: error.issues },
         { status: 400 }
-      )
+      );
     }
     
-    console.error('Error in bulk route optimization:', error)
+    console.error('Error in bulk route optimization:', error);
     return NextResponse.json(
       { error: 'Failed to optimize routes' },
       { status: 500 }
-    )
+    );
   }
 }
 
@@ -396,5 +397,5 @@ async function autoAssignVisits(
     }
   }
   
-  return assignedVisits
+  return assignedVisits;
 }

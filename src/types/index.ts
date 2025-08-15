@@ -71,7 +71,7 @@ export interface RouteOptimization {
       type: 'LineString';
       coordinates: [number, number][];
     };
-    properties: {};
+    properties: Record<string, unknown>;
   };
   geometry?: {
     type: 'LineString';
@@ -103,7 +103,7 @@ export interface OptimizedRoute {
   optimizedVisits: Visit[];
   totalDistance: number;
   totalDuration: number;
-  geometry: any | null;
+  geometry: unknown | null;
   completeRoute: Array<{
     type: 'home-start' | 'visit' | 'home-end';
     visit?: Visit;
