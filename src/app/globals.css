@@ -1,55 +1,28 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /* Mapbox GL CSS */
 @import 'mapbox-gl/dist/mapbox-gl.css';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* Custom form input styles for better contrast */
-input, textarea, select {
-  color: rgb(17 24 39) !important; /* text-gray-900 */
-  background-color: rgb(255 255 255) !important; /* bg-white */
+/* Ensure dark mode is applied properly */
+.dark {
+  color-scheme: dark;
 }
 
-input::placeholder, textarea::placeholder {
-  color: rgb(156 163 175) !important; /* text-gray-400 */
+/* Force dark background for landing page */
+.landing-page {
+  background: linear-gradient(to bottom right, #111827, #1f2937) !important;
+  min-height: 100vh;
 }
 
-input:focus, textarea:focus, select:focus {
-  color: rgb(17 24 39) !important; /* text-gray-900 */
-  background-color: rgb(255 255 255) !important; /* bg-white */
+/* Ensure dark mode styles are applied */
+.dark .landing-page {
+  background: linear-gradient(to bottom right, #111827, #1f2937) !important;
 }
 
-/* Date and time inputs */
-input[type="date"], input[type="time"] {
-  color: rgb(17 24 39) !important; /* text-gray-900 */
-  background-color: rgb(255 255 255) !important; /* bg-white */
-}
 
-input[type="date"]:focus, input[type="time"]:focus {
-  color: rgb(17 24 39) !important; /* text-gray-900 */
-  background-color: rgb(255 255 255) !important; /* bg-white */
-}

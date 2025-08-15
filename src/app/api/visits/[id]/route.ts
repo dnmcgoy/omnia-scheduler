@@ -3,15 +3,16 @@ import { prisma } from '@/lib/db'
 import { z } from 'zod'
 
 const updateVisitSchema = z.object({
-  patientName: z.string().min(1, 'Patient name is required'),
+  patientId: z.string().min(1, 'Patient ID is required'),
   patientAddress: z.string().min(1, 'Patient address is required'),
   patientLatitude: z.number(),
   patientLongitude: z.number(),
   visitDate: z.string().transform((str) => new Date(str)),
   visitTime: z.string().min(1, 'Visit time is required'),
   recommendedTime: z.string().optional(),
-  isNewAdmit: z.boolean(),
+  visitType: z.enum(['new-admit', 'revisit', 'roc', 'recert']),
   notes: z.string().optional(),
+  assignedNurseId: z.string().optional(),
 })
 
 export async function PUT(
@@ -34,24 +35,36 @@ export async function PUT(
       )
     }
     
-    // Calculate points based on isNewAdmit
-    const points = validatedData.isNewAdmit ? 4 : 1
+    // Calculate points based on visit type
+    const pointsMap = {
+      'new-admit': 4,
+      'revisit': 1,
+      'roc': 4,
+      'recert': 3,
+    }
+    const points = pointsMap[validatedData.visitType]
+    const isNewAdmit = validatedData.visitType === 'new-admit'
     
     // Update the visit
     const updatedVisit = await prisma.visit.update({
       where: { id: params.id },
       data: {
-        patientName: validatedData.patientName,
+        patientId: validatedData.patientId,
         patientAddress: validatedData.patientAddress,
         patientLatitude: validatedData.patientLatitude,
         patientLongitude: validatedData.patientLongitude,
         visitDate: validatedData.visitDate,
         visitTime: validatedData.visitTime,
         recommendedTime: validatedData.recommendedTime,
-        isNewAdmit: validatedData.isNewAdmit,
+        visitType: validatedData.visitType,
+        isNewAdmit: isNewAdmit,
         points: points,
         notes: validatedData.notes,
+        assignedNurseId: validatedData.assignedNurseId,
         updatedAt: new Date(),
+      },
+      include: {
+        assignedNurse: true,
       },
     })
     

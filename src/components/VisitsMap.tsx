@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 import mapboxgl from 'mapbox-gl'
-import type { Visit } from '@/types'
-
 import type { Visit, Nurse } from '@/types'
 
 interface VisitsMapProps {
@@ -98,7 +96,7 @@ export default function VisitsMap({ visits, nurses, date, nurseRoutes = {} }: Vi
       // Create popup content
       const popupContent = `
         <div style="padding: 8px; min-width: 200px;">
-          <h3 style="margin: 0 0 8px 0; font-size: 14px; font-weight: bold; color: #1f2937;">${visit.patientName}</h3>
+          <h3 style="margin: 0 0 8px 0; font-size: 14px; font-weight: bold; color: #1f2937;">${visit.patientId}</h3>
           <p style="margin: 0 0 4px 0; font-size: 12px; color: #374151;">${visit.patientAddress}</p>
           <p style="margin: 0 0 4px 0; font-size: 12px; color: #374151;">
             <span style="font-weight: bold;">Time:</span> ${visit.visitTime}

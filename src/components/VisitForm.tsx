@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { X, Clock, User, FileText } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { X, Clock, User, FileText, Users } from 'lucide-react'
 import AddressAutocomplete from './AddressAutocomplete'
 
 interface VisitFormProps {
@@ -13,21 +13,39 @@ interface VisitFormProps {
 export default function VisitForm({ isOpen, onClose, onSubmit }: VisitFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formData, setFormData] = useState({
-    patientName: '',
+    patientId: '',
     patientAddress: '',
     visitDate: '',
     recommendedTime: '',
     visitType: 'revisit' as 'new-admit' | 'revisit' | 'roc' | 'recert',
     notes: '',
+    assignedNurseId: '',
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(null)
+  const [nurses, setNurses] = useState<Array<{ id: string; name: string }>>([])
+
+  // Fetch nurses when component mounts
+  useEffect(() => {
+    const fetchNurses = async () => {
+      try {
+        const response = await fetch('/api/nurses')
+        if (response.ok) {
+          const nursesData = await response.json()
+          setNurses(nursesData)
+        }
+      } catch (error) {
+        console.error('Error fetching nurses:', error)
+      }
+    }
+    fetchNurses()
+  }, [])
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {}
     
-    if (!formData.patientName.trim()) {
-      newErrors.patientName = 'Patient name is required'
+    if (!formData.patientId.trim()) {
+      newErrors.patientId = 'Patient ID is required'
     }
     
     if (!formData.patientAddress.trim()) {
@@ -65,12 +83,13 @@ export default function VisitForm({ isOpen, onClose, onSubmit }: VisitFormProps)
 
       // Reset form
       setFormData({
-        patientName: '',
+        patientId: '',
         patientAddress: '',
         visitDate: '',
         recommendedTime: '',
         visitType: 'revisit',
         notes: '',
+        assignedNurseId: '',
       })
       setErrors({})
       setCoordinates(null)
@@ -117,17 +136,17 @@ export default function VisitForm({ isOpen, onClose, onSubmit }: VisitFormProps)
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 <User className="w-4 h-4 inline mr-1" />
-                Patient Name
+                Patient ID
               </label>
               <input
                 type="text"
-                value={formData.patientName}
-                onChange={(e) => handleInputChange('patientName', e.target.value)}
+                value={formData.patientId}
+                onChange={(e) => handleInputChange('patientId', e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
-                placeholder="Enter patient name"
+                placeholder="Enter patient ID (e.g., P001)"
               />
-              {errors.patientName && (
-                <p className="text-red-600 text-sm mt-1">{errors.patientName}</p>
+              {errors.patientId && (
+                <p className="text-red-600 text-sm mt-1">{errors.patientId}</p>
               )}
             </div>
 
@@ -191,6 +210,29 @@ export default function VisitForm({ isOpen, onClose, onSubmit }: VisitFormProps)
               </select>
               <p className="text-sm text-gray-600 mt-1">
                 Select the type of visit to determine point value
+              </p>
+            </div>
+
+            {/* Nurse Assignment */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                <Users className="w-4 h-4 inline mr-1" />
+                Assign Nurse (Optional)
+              </label>
+              <select
+                value={formData.assignedNurseId}
+                onChange={(e) => handleInputChange('assignedNurseId', e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
+              >
+                <option value="">No assignment - Let scheduler assign</option>
+                {nurses.map((nurse) => (
+                  <option key={nurse.id} value={nurse.id}>
+                    {nurse.name}
+                  </option>
+                ))}
+              </select>
+              <p className="text-sm text-gray-600 mt-1">
+                Leave unassigned to let the scheduler automatically assign the best available nurse
               </p>
             </div>
 

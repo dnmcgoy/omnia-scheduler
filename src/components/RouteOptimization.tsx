@@ -178,7 +178,7 @@ export default function RouteOptimization({
                           {visitOrder}
                         </div>
                         <div className="flex-1">
-                          <h4 className="font-medium text-gray-900">{visit.patientName}</h4>
+                          <h4 className="font-medium text-gray-900">{visit.patientId}</h4>
                           <p className="text-sm text-gray-600">{visit.patientAddress}</p>
                           <p className="text-sm text-gray-500">
                             {visit.visitTime} • {(visit.points / 2).toFixed(1)} points

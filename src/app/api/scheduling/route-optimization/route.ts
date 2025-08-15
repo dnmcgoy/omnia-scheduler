@@ -60,73 +60,40 @@ export async function POST(request: NextRequest) {
 
     // Try to use Mapbox for route optimization
     try {
-      const nurseLocation: [number, number] = [nurse.homeLongitude, nurse.homeLatitude]
-      const visitLocations = visits.map(v => ({
-        id: v.id,
-        coordinates: [v.patientLongitude, v.patientLatitude] as [number, number]
-      }))
-
       console.log('Optimizing route for nurse:', nurse.name)
-      console.log('Nurse home location:', nurseLocation)
-      console.log('Visit locations:', visitLocations.length)
+      console.log('Nurse home location:', [nurse.homeLongitude, nurse.homeLatitude])
+      console.log('Visit locations:', visits.length)
 
-      const optimizedRoute = await MapboxService.optimizeRoute(nurseLocation, visitLocations)
+      const optimizedRoute = await MapboxService.optimizeRoute(nurse, visits as unknown as Visit[])
       
-      console.log('Mapbox optimization result:', optimizedRoute ? 'success' : 'failed')
-      if (optimizedRoute) {
-        console.log('Route geometry available:', !!optimizedRoute.routeGeometry)
-        // Get the actual visits that were optimized
-        const optimizedVisitIds = optimizedRoute.visits.map(v => v.id)
-        const optimizedVisits = visits.filter(v => optimizedVisitIds.includes(v.id))
-        
-        // Create complete route including nurse's home as first and last stop
-        const completeRoute = [
-          // First stop: Nurse's home
-          {
-            visitId: 'home-start',
-            order: 1,
-            estimatedTime: 0,
-            distance: 0,
-            location: 'SN Home Location',
-            coordinates: [nurse.homeLongitude, nurse.homeLatitude] as [number, number]
-          },
-          // Visit stops
-          ...optimizedRoute.visits.map((visit, index) => {
-            const visitData = optimizedVisits.find(v => v.id === visit.id)
-            // Get the leg information for this visit (legs array has one entry per segment)
-            const leg = optimizedRoute.legs?.[index] || { duration: 0, distance: 0 }
-            return {
-              visitId: visit.id,
-              order: visit.order + 1, // +1 because home is first
-              estimatedTime: Math.round(leg.duration / 60), // Convert to minutes
-              distance: Math.round(leg.distance / 1609.34), // Convert meters to miles
-              location: visitData?.patientAddress || 'Unknown',
-              coordinates: visit.coordinates
-            }
-          }),
-          // Last stop: Nurse's home (return) - get the actual distance/time from the last leg
-          {
-            visitId: 'home-end',
-            order: optimizedRoute.visits.length + 2,
-            estimatedTime: optimizedRoute.legs ? Math.round(optimizedRoute.legs[optimizedRoute.legs.length - 1].duration / 60) : 0,
-            distance: optimizedRoute.legs ? Math.round(optimizedRoute.legs[optimizedRoute.legs.length - 1].distance / 1609.34) : 0,
-            location: 'SN Home Location (Return)',
-            coordinates: [nurse.homeLongitude, nurse.homeLatitude] as [number, number]
-          }
-        ]
-        
-        const result: RouteOptimization = {
-          nurseId,
-          date,
-          visits: optimizedVisits as Visit[],
-          optimizedRoute: completeRoute,
-          totalDistance: Math.round(optimizedRoute.totalDistance / 1609.34), // Convert to miles
-          totalTime: Math.round(optimizedRoute.totalDuration / 60), // Convert to minutes
-          routeGeometry: optimizedRoute.routeGeometry
-        }
-        
-        return NextResponse.json(result)
+      console.log('Mapbox optimization result: success')
+      console.log('Route geometry available:', !!optimizedRoute.geometry)
+      
+      // Transform the complete route to the expected format
+      const completeRoute = optimizedRoute.completeRoute.map((stop, index) => ({
+        visitId: stop.type === 'visit' ? stop.visit?.id || 'unknown' : stop.type,
+        order: index + 1,
+        estimatedTime: Math.round(stop.estimatedTime / 60000), // Convert ms to minutes
+        distance: Math.round(stop.distance / 1609.34), // Convert meters to miles
+        location: stop.location,
+        coordinates: stop.coordinates
+      }))
+      
+      const result: RouteOptimization = {
+        nurseId,
+        date,
+        visits: optimizedRoute.optimizedVisits as unknown as Visit[],
+        optimizedRoute: completeRoute,
+        totalDistance: Math.round(optimizedRoute.totalDistance / 1609.34), // Convert to miles
+        totalTime: Math.round(optimizedRoute.totalDuration / 60), // Convert to minutes
+        routeGeometry: optimizedRoute.geometry ? {
+          type: 'Feature',
+          geometry: optimizedRoute.geometry,
+          properties: {}
+        } : undefined
       }
+      
+      return NextResponse.json(result)
     } catch (error) {
       console.warn('Mapbox optimization failed, falling back to simple algorithm:', error)
       console.error('Error details:', error)
@@ -193,7 +160,7 @@ export async function POST(request: NextRequest) {
     const result: RouteOptimization = {
       nurseId,
       date,
-      visits: optimizedVisits as Visit[],
+      visits: optimizedVisits as unknown as Visit[],
       optimizedRoute: completeRoute,
       totalDistance,
       totalTime,

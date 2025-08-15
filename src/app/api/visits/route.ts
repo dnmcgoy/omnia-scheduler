@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { parseLocalTimeToUTC, getUTCDayRange } from '@/lib/timezone'
 
 const visitSchema = z.object({
-  patientName: z.string().min(1, 'Patient name is required'),
+  patientId: z.string().min(1, 'Patient ID is required'),
   patientAddress: z.string().min(1, 'Patient address is required'),
   patientLatitude: z.number(),
   patientLongitude: z.number(),
@@ -13,6 +13,7 @@ const visitSchema = z.object({
   recommendedTime: z.string().optional(),
   visitType: z.enum(['new-admit', 'revisit', 'roc', 'recert']),
   notes: z.string().optional(),
+  assignedNurseId: z.string().optional(),
 })
 
 async function calculateOptimalTime(visitDate: Date, patientLatitude: number, patientLongitude: number) {
@@ -90,7 +91,7 @@ export async function POST(request: NextRequest) {
     
     const visit = await prisma.visit.create({
       data: {
-        patientName: validatedData.patientName,
+        patientId: validatedData.patientId,
         patientAddress: validatedData.patientAddress,
         patientLatitude: validatedData.patientLatitude,
         patientLongitude: validatedData.patientLongitude,
@@ -101,6 +102,7 @@ export async function POST(request: NextRequest) {
         isNewAdmit: isNewAdmit,
         points: points,
         notes: validatedData.notes,
+        assignedNurseId: validatedData.assignedNurseId,
       },
       include: {
         assignedNurse: true,

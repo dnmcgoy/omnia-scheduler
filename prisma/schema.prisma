@@ -33,7 +33,7 @@ model Nurse {
 
 model Visit {
   id              String   @id @default(cuid())
-  patientName     String
+  patientId       String   // HIPAA compliant patient identifier
   patientAddress  String
   patientLatitude Float
   patientLongitude Float

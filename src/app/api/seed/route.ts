@@ -75,7 +75,7 @@ export async function POST() {
     // Create sample visits with proper geocoding
     const visitData = [
       {
-        patientName: 'Patient Henderson East',
+        patientId: 'P001',
         patientAddress: '1111 Boulder Hwy, Henderson, NV 89015',
         visitTime: '09:00',
         visitType: 'new-admit',
@@ -83,7 +83,7 @@ export async function POST() {
         notes: 'New patient, diabetic care',
       },
       {
-        patientName: 'Patient Summerlin',
+        patientId: 'P002',
         patientAddress: '2222 Charleston Blvd, Las Vegas, NV 89135',
         visitTime: '10:30',
         isNewAdmit: false,
@@ -92,7 +92,7 @@ export async function POST() {
         notes: 'Wound care follow-up',
       },
       {
-        patientName: 'Patient Centennial Hills',
+        patientId: 'P003',
         patientAddress: '3333 Centennial Pkwy, Las Vegas, NV 89149',
         visitTime: '11:00',
         isNewAdmit: true,
@@ -101,7 +101,7 @@ export async function POST() {
         notes: 'New patient, post-surgery care',
       },
       {
-        patientName: 'Patient Green Valley',
+        patientId: 'P004',
         patientAddress: '4444 Green Valley Pkwy, Henderson, NV 89014',
         visitTime: '13:00',
         isNewAdmit: false,
@@ -110,7 +110,7 @@ export async function POST() {
         notes: 'Medication management',
       },
       {
-        patientName: 'Patient Downtown',
+        patientId: 'P005',
         patientAddress: '5555 Fremont St, Las Vegas, NV 89101',
         visitTime: '14:30',
         visitType: 'roc',
@@ -118,7 +118,7 @@ export async function POST() {
         notes: 'Resumption of care after hospitalization',
       },
       {
-        patientName: 'Patient Strip',
+        patientId: 'P006',
         patientAddress: '6666 Las Vegas Blvd S, Las Vegas, NV 89119',
         visitTime: '15:00',
         isNewAdmit: true,
@@ -127,7 +127,7 @@ export async function POST() {
         notes: 'New patient, respiratory care',
       },
       {
-        patientName: 'Patient Boulder City',
+        patientId: 'P007',
         patientAddress: '7777 Nevada Hwy, Boulder City, NV 89005',
         visitTime: '16:00',
         isNewAdmit: false,
@@ -136,7 +136,7 @@ export async function POST() {
         notes: 'Home health assessment',
       },
       {
-        patientName: 'Patient Anthem',
+        patientId: 'P008',
         patientAddress: '8888 Anthem Pkwy, Henderson, NV 89052',
         visitTime: '08:30',
         isNewAdmit: true,
@@ -145,7 +145,7 @@ export async function POST() {
         notes: 'New patient, cardiac care',
       },
       {
-        patientName: 'Patient Seven Hills',
+        patientId: 'P009',
         patientAddress: '9999 Seven Hills Dr, Henderson, NV 89052',
         visitTime: '09:30',
         isNewAdmit: false,
@@ -154,7 +154,7 @@ export async function POST() {
         notes: 'Wound dressing change',
       },
       {
-        patientName: 'Patient Mountains Edge',
+        patientId: 'P010',
         patientAddress: '1111 Blue Diamond Rd, Las Vegas, NV 89178',
         visitTime: '10:00',
         isNewAdmit: true,
@@ -163,7 +163,7 @@ export async function POST() {
         notes: 'New patient, palliative care',
       },
       {
-        patientName: 'Patient Rhodes Ranch',
+        patientId: 'P011',
         patientAddress: '2222 Rhodes Ranch Pkwy, Las Vegas, NV 89113',
         visitTime: '11:30',
         visitType: 'recert',
@@ -171,7 +171,7 @@ export async function POST() {
         notes: '60-day recertification visit',
       },
       {
-        patientName: 'Patient Silverado Ranch',
+        patientId: 'P012',
         patientAddress: '3333 Silverado Ranch Blvd, Las Vegas, NV 89183',
         visitTime: '12:00',
         isNewAdmit: false,
@@ -180,7 +180,7 @@ export async function POST() {
         notes: 'Blood pressure check',
       },
       {
-        patientName: 'Patient Enterprise',
+        patientId: 'P013',
         patientAddress: '4444 Sunset Rd, Las Vegas, NV 89120',
         visitTime: '13:30',
         isNewAdmit: true,
@@ -189,7 +189,7 @@ export async function POST() {
         notes: 'New patient, wound care',
       },
       {
-        patientName: 'Patient Paradise',
+        patientId: 'P014',
         patientAddress: '5555 Paradise Rd, Las Vegas, NV 89109',
         visitTime: '14:00',
         isNewAdmit: false,
@@ -198,7 +198,7 @@ export async function POST() {
         notes: 'Physical therapy session',
       },
       {
-        patientName: 'Patient Winchester',
+        patientId: 'P015',
         patientAddress: '6666 Desert Inn Rd, Las Vegas, NV 89109',
         visitTime: '15:30',
         visitType: 'roc',

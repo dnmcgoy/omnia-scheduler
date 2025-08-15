@@ -11,7 +11,13 @@ let rollbackState: {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
+    let body
+    try {
+      body = await request.json()
+    } catch (e) {
+      // If no body is provided, default to status check
+      body = { action: 'status' }
+    }
     const { action } = body
 
     if (action === 'save') {

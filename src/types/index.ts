@@ -14,7 +14,7 @@ export interface Nurse {
 
 export interface Visit {
   id: string;
-  patientName: string;
+  patientId: string; // HIPAA compliant patient identifier
   patientAddress: string;
   patientLatitude: number;
   patientLongitude: number;
@@ -73,6 +73,10 @@ export interface RouteOptimization {
     };
     properties: {};
   };
+  geometry?: {
+    type: 'LineString';
+    coordinates: [number, number][];
+  };
 }
 
 export interface NurseRecommendation {
@@ -91,4 +95,25 @@ export interface SchedulingConstraints {
   minWeeklyPoints: number;
   maxDailyPointsFullTime: number;
   minWeeklyPointsFullTime: number;
+}
+
+export interface OptimizedRoute {
+  nurseId: string;
+  nurseName: string;
+  optimizedVisits: Visit[];
+  totalDistance: number;
+  totalDuration: number;
+  geometry: any | null;
+  completeRoute: Array<{
+    type: 'home-start' | 'visit' | 'home-end';
+    visit?: Visit;
+    location: string;
+    coordinates: [number, number];
+    estimatedTime: number;
+    distance: number;
+  }>;
+  legs: Array<{
+    duration: number;
+    distance: number;
+  }>;
 }

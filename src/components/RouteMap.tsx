@@ -68,6 +68,16 @@ export default function RouteMap({ routeData, nurseHomeLocation, nurseName }: Ro
         type: 'geojson',
         data: routeData.routeGeometry
       }
+    } else if (routeData.geometry) {
+      // Use the new geometry format
+      routeSource = {
+        type: 'geojson',
+        data: {
+          type: 'Feature',
+          properties: {},
+          geometry: routeData.geometry
+        }
+      }
     } else {
       // Fallback to straight lines between points
       const coordinates: [number, number][] = []
@@ -119,7 +129,7 @@ export default function RouteMap({ routeData, nurseHomeLocation, nurseName }: Ro
       })
 
       // Add arrow markers for direction (only for straight line fallback)
-      if (!routeData.routeGeometry) {
+      if (!routeData.routeGeometry && !routeData.geometry) {
         const coordinates: [number, number][] = []
         coordinates.push([nurseHomeLocation.lng, nurseHomeLocation.lat])
         routeData.optimizedRoute.forEach(routeItem => {
@@ -184,7 +194,7 @@ export default function RouteMap({ routeData, nurseHomeLocation, nurseName }: Ro
           type: 'visit',
           visitId: routeItem.visitId, // Add visitId for order calculation
           coordinates: routeItem.coordinates || [visit.patientLongitude, visit.patientLatitude],
-          title: `#${routeItem.order}: ${visit.patientName}`,
+                      title: `#${routeItem.order}: ${visit.patientId}`,
           subtitle: `${visit.visitTime} • ${visit.points} pts • ${routeItem.estimatedTime}min drive`,
           color: '#3b82f6' // Blue
         }
@@ -248,6 +258,10 @@ export default function RouteMap({ routeData, nurseHomeLocation, nurseName }: Ro
     // If we have route geometry, extend bounds to include route points
     if (routeData.routeGeometry && routeData.routeGeometry.geometry.coordinates.length > 0) {
       routeData.routeGeometry.geometry.coordinates.forEach(coord => {
+        bounds.extend(coord as [number, number])
+      })
+    } else if (routeData.geometry && routeData.geometry.coordinates.length > 0) {
+      routeData.geometry.coordinates.forEach(coord => {
         bounds.extend(coord as [number, number])
       })
     }
